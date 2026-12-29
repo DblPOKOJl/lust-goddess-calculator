@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дизайн-система Lust Goddess — получить файлы</title>
+<style>
+ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#d1cece;background:radial-gradient(120% 180% at 8% 115%,rgba(217,126,75,.13),transparent 40%),#0e0918}
+ h1{font-size:28px;font-weight:300;letter-spacing:-.02em;color:#fff;margin:0}
+ p{color:#9d9797;max-width:520px;margin:0}
+ .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+ button{border:none;border-radius:8px;padding:13px 24px;font:500 15px/1.2 inherit;cursor:pointer;color:#221604;background:linear-gradient(30deg,#ffc93c,#ff8a1e)}
+ button.alt{color:#d1cece;background:rgba(13,10,25,.28);border:1px solid rgba(255,255,255,.1)}
+ #s{color:#7fd6a0;min-height:20px}
+</style>
+</head>
+<body>
+<h1>Дизайн-система Lust Goddess UI v2</h1>
+<p>Временная страница выдачи: скачивает запакованные файлы и распаковывает их в браузере. После получения файлов папка будет удалена из репозитория.</p>
+<div class="row">
+ <button data-f="design-system.b64" data-n="design-system.md">Скачать design-system.md</button>
+ <button class="alt" data-f="demo.b64" data-n="demo.html">Скачать demo.html</button>
+</div>
+<div id="s"></div>
+<script>
+const s=document.getElementById('s');
+document.querySelectorAll('button[data-f]').forEach(b=>b.addEventListener('click',async()=>{
+ try{
+  s.textContent='Загрузка '+b.dataset.n+'…';
+  const t=await(await fetch(b.dataset.f)).text();
+  const bytes=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const blob=await new Response(stream).blob();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=b.dataset.n;a.click();URL.revokeObjectURL(a.href);
+  s.textContent='Готово: '+b.dataset.n+' ('+blob.size+' байт)';
+ }catch(e){s.textContent='Ошибка: '+e.message;}
+}));
+</script>
+</body>
+</html>
