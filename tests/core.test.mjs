@@ -162,7 +162,7 @@ function run(values) {
   return { html: els.resultText.innerHTML, cls: els.resultPanel.className, els, api };
 }
 
-const fmt = n => n.toLocaleString();
+const fmt = n => n.toLocaleString('ru-RU');
 
 test('UI: цель без ресурсов, дробная скидка — пошаговая сумма', () => {
   const r = run({ toR: '0', toLevel: '6', clanDiscount: '2.5' });
@@ -250,7 +250,7 @@ test('UI: очистка возвращает стартовое состоян�
   const r = run({ toR: '0', toLevel: '6' });
   r.api.clearForm();
   assert.equal(r.els.fromLevel.value, '1');
-  assert.equal(r.els.btnClear.style.display, 'none');
+  assert.equal(r.els.btnClear.hidden, true);
   assert.ok(r.els.resultText.innerHTML.includes('Заполни любые'), r.els.resultText.innerHTML);
 });
 
