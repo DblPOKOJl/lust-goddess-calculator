@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сборка index.html — Lust Goddess Calculator</title>
+<style>
+ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#1a1200;color:#f0e0b0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center}
+ h1{color:#ffd700;font-size:1.4em}
+ p{max-width:560px;line-height:1.6;color:#c0a060}
+ button{margin-top:16px;padding:14px 28px;font-size:1.05em;font-weight:700;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,#ffaa00,#ffd700);color:#1a1200}
+ #status{margin-top:14px;color:#80d080}
+</style>
+</head>
+<body>
+<h1>⚔️ Сборка обновлённого index.html</h1>
+<p>Временная служебная страница: скачивает запакованный калькулятор, распаковывает его в браузере и отдаёт готовый <b>index.html</b>. После загрузки файла в корень репозитория эта папка будет удалена.</p>
+<button id="go">Скачать index.html</button>
+<div id="status"></div>
+<script>
+document.getElementById('go').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  try {
+    status.textContent = 'Загрузка…';
+    const b64 = await (await fetch('payload.b64')).text();
+    const bytes = Uint8Array.from(atob(b64.trim()), c => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const blob = await new Response(stream).blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    status.textContent = 'Готово! Загрузи скачанный index.html в корень репозитория (Add file → Upload files).';
+  } catch (e) {
+    status.textContent = 'Ошибка: ' + e.message;
+  }
+});
+</script>
+</body>
+</html>
